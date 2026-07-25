@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>حسابي</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+<header class="header">
+
+<h2>
+👤 حسابي
+</h2>
+
+</header>
+
+
+
+<div class="login-box" id="profile">
+
+<h3 style="text-align:center">
+جاري تحميل البيانات...
+</h3>
+
+</div>
+
+
+
+
+
+<script type="module">
+
+
+import { auth, db } from "./firebase.js";
+
+
+import {
+
+onAuthStateChanged,
+signOut
+
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+
+import {
+
+doc,
+getDoc
+
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+
+
+const profile =
+document.getElementById("profile");
+
+
+
+
+
+onAuthStateChanged(auth, async(user)=>{
+
+
+
+if(!user){
+
+
+profile.innerHTML = `
+
+
+<h3>
+👋 أهلاً بك
+</h3>
+
+
+<p>
+سجل دخولك لعرض حسابك
+</p>
+
+
+
+<button onclick="window.location.href='login.html'">
+
+🔐 تسجيل الدخول
+
+</button>
+
+
+
+`;
+
+return;
+
+}
+
+
+
+
+try{
+
+
+
+const userRef =
+doc(db,"users",user.uid);
+
+
+
+const userSnap =
+await getDoc(userRef);
+
+
+
+
+let data = {};
+
+
+
+if(userSnap.exists()){
+
+data = userSnap.data();
+
+}
+
+
+
+profile.innerHTML = `
+
+
+
+<h2>
+
+👋 أهلاً ${data.name || user.displayName || "مستخدم"}
+
+</h2>
+
+
+
+<hr>
+
+
+
+
+<p>
+
+👤 الاسم
+
+<br>
+
+${data.name || "غير موجود"}
+
+</p>
+
+
+
+
+
+<p>
+
+📧 البريد الإلكتروني
+
+<br>
+
+${data.email || user.email}
+
+</p>
+
+
+
+
+
+<p>
+
+📱 رقم الجوال
+
+<br>
+
+${data.phone || "غير موجود"}
+
+</p>
+
+
+
+
+<br>
+
+
+
+<button onclick="logout()">
+
+🚪 تسجيل الخروج
+
+</button>
+
+
+
+<br><br>
+
+
+
+<button onclick="window.location.href='index.html'">
+
+🏠 العودة للمتجر
+
+</button>
+
+
+
+`;
+
+
+
+
+}catch(error){
+
+
+
+profile.innerHTML = `
+
+<h3>
+
+حدث خطأ في تحميل البيانات ❌
+
+</h3>
+
+`;
+
+
+
+console.log(error);
+
+
+}
+
+
+
+});
+
+
+
+
+
+
+
+
+window.logout = async function(){
+
+
+await signOut(auth);
+
+
+window.location.href="index.html";
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>

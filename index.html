@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>متجر أميرة</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="top-bar">
+🚚 شحن مجاني للطلبات فوق 250 ر.س
+</div>
+
+<header class="header">
+
+<h2 class="logo">
+🛍 متجر أميرة
+</h2>
+
+<div class="icons">
+
+<div class="icon-box">
+<i class="fa-regular fa-heart"
+onclick="window.location.href='favourites.html'"></i>
+<span id="favCount">0</span>
+</div>
+
+<div class="icon-box">
+<i class="fa-solid fa-cart-shopping"
+onclick="window.location.href='cart.html'"></i>
+<span id="cartCount">0</span>
+</div>
+
+<div class="icon-box">
+<i class="fa-regular fa-user"
+onclick="window.location.href='profile.html'"></i>
+</div>
+<div class="icon-box">
+
+<i class="fa-solid fa-box"
+onclick="window.location.href='orders.html'"></i>
+
+</div>
+</div>
+
+</header>
+
+<nav class="menu">
+
+<a onclick="showAllProducts()">
+🏠 الرئيسية
+</a>
+
+<a onclick="showOffers()">
+🔥 العروض
+</a>
+
+<a onclick="showBestSelling()">
+⭐ الأكثر مبيعًا
+</a>
+
+<a onclick="showNewProducts()">
+🆕 وصل حديثًا
+</a>
+
+</nav>
+
+<div class="search">
+
+<input
+type="text"
+id="search"
+placeholder="🔍 ابحث عن منتج..."
+onkeyup="searchProducts()">
+
+</div>
+
+<section class="banner">
+
+<div>
+
+<h1>🔥 خصومات تصل إلى 50%</h1>
+
+<p>
+أفضل المنتجات بأفضل الأسعار
+</p>
+
+<button>
+تسوق الآن
+</button>
+
+</div>
+
+</section>
+
+<h3 class="title">
+الأقسام
+</h3>
+
+<div class="categories">
+
+<div class="cat" onclick="filterCategory('إلكترونيات')">
+📱 إلكترونيات
+</div>
+
+<div class="cat" onclick="filterCategory('ملابس')">
+👕 ملابس
+</div>
+
+<div class="cat" onclick="filterCategory('أحذية')">
+👟 أحذية
+</div>
+
+<div class="cat" onclick="filterCategory('ساعات')">
+⌚ ساعات
+</div>
+
+<div class="cat" onclick="showAllProducts()">
+⭐ الكل
+</div>
+
+</div>
+
+<h3 class="title">
+الأكثر مبيعًا
+</h3>
+
+<div class="products">
+<!-- المنتج الأول -->
+<div class="product"
+data-name="ساعة ذكية"
+data-sale="true"
+data-new="true"
+data-sold="250">
+
+<span class="discount">خصم 20%</span>
+
+<span class="heart"
+onclick="addFavorite(0);this.innerHTML='❤️'">
+🤍
+</span>
+
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMfrduF8c4xgZG0evaBucAMK5aiilLngmGIuLy3fEapw&s=10">
+
+<h4>ساعة ذكية</h4>
+
+<p class="old-price">249 ر.س</p>
+
+<div class="rating">
+⭐⭐⭐⭐⭐
+</div>
+
+<p>🔥 تم بيع 250 قطعة</p>
+
+<p class="price">199 ر.س</p>
+
+<button onclick="addToCart(0)">
+🛒 أضف للسلة
+</button>
+
+</div>
+
+<!-- المنتج الثاني -->
+
+<div class="product"
+data-name="سماعة بلوتوث">
+
+<span class="heart"
+onclick="addFavorite(1);this.innerHTML='❤️'">
+🤍
+</span>
+
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaBagDcqWnwlDIJ-8Dn7apsn-1l3Ry0PHgsVvPJwGBrQ&s=10">
+
+<h4>سماعة بلوتوث</h4>
+
+<div class="rating">
+⭐⭐⭐⭐
+</div>
+
+<p class="price">
+149 ر.س
+</p>
+
+<button onclick="addToCart(1)">
+🛒 أضف للسلة
+</button>
+
+</div>
+
+<!-- المنتج الثالث -->
+
+<div class="product"
+data-name="كيبورد ألعاب">
+
+<span class="heart"
+onclick="addFavorite(2);this.innerHTML='❤️'">
+🤍
+</span>
+
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsW78hR2qIwhNb2h-4_oCLRVJLvb8h-JhMbEYHL2t-RQ&s=10">
+
+<h4>كيبورد ألعاب</h4>
+
+<div class="rating">
+⭐⭐⭐⭐⭐
+</div>
+
+<p class="price">
+249 ر.س
+</p>
+
+<button onclick="addToCart(2)">
+🛒 أضف للسلة
+</button>
+
+</div>
+
+</div>
+<footer>
+
+<h3>
+متجر أميرة
+</h3>
+
+<p>
+تجربة تسوق سهلة وآمنة
+</p>
+
+<div class="footer-links">
+
+<a href="profile.html">
+👤 حسابي
+</a>
+
+<a href="cart.html">
+🛒 السلة
+</a>
+
+<a href="favourites.html">
+❤️ المفضلة
+</a>
+
+<a href="orders.html">
+📦 طلباتي
+</a>
+
+</div>
+
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>

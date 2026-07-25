@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>لوحة الإدارة</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+<header class="header">
+
+<p style="text-align:center;color:red">
+نسخة جديدة من لوحة الإدارة
+</p>
+
+</header>
+
+
+
+<div id="orders" class="products"></div>
+
+
+
+
+<script type="module">
+
+
+import { db } from "./firebase.js";
+
+
+import {
+
+collection,
+getDocs,
+doc,
+updateDoc
+
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+
+
+const container =
+document.getElementById("orders");
+
+
+
+
+
+async function loadOrders(){
+
+
+container.innerHTML = `
+
+<h3 style="text-align:center">
+
+جاري تحميل الطلبات 📦
+
+</h3>
+
+`;
+
+
+
+try{
+
+
+const snapshot =
+await getDocs(collection(db,"orders"));
+alert("عدد الطلبات: " + snapshot.size);
+
+
+container.innerHTML = "";
+
+
+
+if(snapshot.empty){
+
+
+container.innerHTML = `
+
+<h2 style="text-align:center">
+
+لا توجد طلبات 📦
+
+</h2>
+
+`;
+
+return;
+
+}
+
+
+
+
+
+snapshot.forEach((item)=>{
+
+
+
+const order = {
+
+id:item.id,
+
+...item.data()
+
+};
+
+
+
+
+let products = "";
+
+
+
+if(order.products){
+
+
+order.products.forEach(product=>{
+
+
+products += `
+
+
+<div>
+
+
+<img src="${product.image || ''}"
+
+style="width:70px;border-radius:10px">
+
+
+<p>
+${product.name}
+</p>
+
+
+<p>
+السعر: ${product.price} ر.س
+</p>
+
+
+<p>
+الكمية: ${product.quantity || 1}
+</p>
+
+
+</div>
+
+
+<hr>
+
+
+`;
+
+});
+
+
+}
+
+
+
+
+
+
+
+container.innerHTML += `
+
+
+
+<div class="product">
+
+
+<h3>
+
+📦 طلب #${order.orderNumber || order.id}
+
+</h3>
+
+
+
+
+<p>
+👤 الاسم:
+${order.customerName || ""}
+</p>
+
+
+
+
+<p>
+📧 البريد:
+${order.email || ""}
+</p>
+
+
+
+
+<p>
+📱 الجوال:
+${order.phone || ""}
+</p>
+
+
+
+
+<p>
+📍 المدينة:
+${order.city || ""}
+</p>
+
+
+
+
+<p>
+🏠 العنوان:
+${order.address || ""}
+</p>
+
+
+
+
+<p>
+💳 الدفع:
+${order.paymentMethod || ""}
+</p>
+
+
+
+
+<h3>
+الحالة:
+${order.status || "جديد"}
+</h3>
+
+
+
+
+
+${products}
+
+
+
+
+
+<h3>
+
+الإجمالي:
+${order.total || 0} ر.س
+
+</h3>
+
+
+
+
+
+
+<button onclick="changeStatus('${order.id}','جاري التجهيز')">
+
+📦 تجهيز
+
+</button>
+
+
+
+
+<button onclick="changeStatus('${order.id}','تم الشحن')">
+
+🚚 شحن
+
+</button>
+
+
+
+
+<button onclick="changeStatus('${order.id}','مكتمل')">
+
+🏠 تم التوصيل
+
+</button>
+
+
+
+</div>
+
+
+
+`;
+
+
+
+});
+
+
+
+
+}catch(error){
+
+
+console.log(error);
+
+
+
+container.innerHTML = `
+
+<h3 style="text-align:center">
+
+خطأ:
+${error.message}
+
+</h3>
+
+`;
+
+
+
+}
+
+
+}
+
+
+
+
+
+
+
+
+window.changeStatus = async function(id,status){
+
+
+try{
+
+
+await updateDoc(
+
+doc(db,"orders",id),
+
+{
+
+status:status
+
+}
+
+);
+
+
+
+alert("✅ تم تحديث حالة الطلب");
+
+alert("admin يعمل");
+loadOrders();
+
+
+
+}catch(error){
+
+
+console.log(error);
+
+
+alert("❌ لم يتم تحديث الطلب");
+
+
+}
+
+
+
+}
+
+
+
+
+
+
+
+loadOrders();
+
+
+
+</script>
+
+
+</body>
+
+</html>

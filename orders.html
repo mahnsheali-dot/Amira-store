@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>طلباتي</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+<header class="header">
+
+<h2>
+📦 طلباتي
+</h2>
+
+</header>
+
+
+
+<div id="orders" class="products">
+
+<h3 style="text-align:center">
+جاري تحميل الطلبات...
+</h3>
+
+</div>
+
+
+
+
+<div style="text-align:center;margin:20px">
+
+<button onclick="window.location.href='index.html'">
+
+🏠 العودة للمتجر
+
+</button>
+
+</div>
+
+
+
+
+
+<script type="module">
+
+
+import { auth, db } from "./firebase.js";
+
+
+import {
+
+onAuthStateChanged
+
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+
+import {
+
+collection,
+query,
+where,
+onSnapshot
+
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+
+
+const container = 
+document.getElementById("orders");
+
+
+
+
+
+function stepActive(status, steps){
+
+return steps.includes(status)
+?
+"active"
+:
+"";
+
+}
+
+
+
+
+
+onAuthStateChanged(auth,(user)=>{
+
+
+
+if(!user){
+
+window.location.href="login.html";
+
+return;
+
+}
+
+
+
+
+
+const q = query(
+
+collection(db,"orders"),
+
+where("userId","==",user.uid)
+
+);
+
+
+
+
+
+
+onSnapshot(q,(snapshot)=>{
+
+
+
+container.innerHTML = "";
+
+
+
+
+if(snapshot.empty){
+
+
+container.innerHTML = `
+
+<h2 style="text-align:center">
+
+لا توجد طلبات 📦
+
+</h2>
+
+`;
+
+return;
+
+}
+
+
+
+
+
+
+snapshot.forEach((doc)=>{
+
+
+
+const order = doc.data();
+
+
+
+
+
+let products = "";
+
+
+
+
+
+if(order.products && order.products.length){
+
+
+
+order.products.forEach(item=>{
+
+
+
+products += `
+
+<div>
+
+
+<img src="${item.image || 'https://picsum.photos/100'}"
+
+style="width:80px;border-radius:10px">
+
+
+
+<p>
+🛍 ${item.name || "منتج"}
+</p>
+
+
+
+<p>
+💰 السعر: ${item.price || 0} ر.س
+</p>
+
+
+
+<p>
+🔢 الكمية: ${item.quantity || 1}
+</p>
+
+
+
+</div>
+
+
+<hr>
+
+
+`;
+
+
+
+});
+
+
+
+}else{
+
+
+products = `
+
+<p>
+لا توجد منتجات داخل الطلب
+</p>
+
+`;
+
+}
+
+
+
+
+
+let date = "";
+
+if(order.date && order.date.toDate){
+
+date =
+order.date.toDate()
+.toLocaleDateString("ar-SA");
+
+}
+
+
+
+
+
+
+container.innerHTML += `
+
+
+<div class="product">
+
+
+
+<h3>
+
+📦 طلب #${order.orderNumber || ""}
+
+</h3>
+
+
+
+
+<p>
+📅 ${date}
+</p>
+
+
+
+
+<div class="tracking">
+
+
+
+<div class="step active">
+
+✅
+
+<br>
+
+تم الطلب
+
+</div>
+
+
+
+
+<div class="step ${stepActive(order.status,
+[
+"جاري التجهيز",
+"تم الشحن",
+"مكتمل"
+])}">
+
+📦
+
+<br>
+
+جاري التجهيز
+
+</div>
+
+
+
+
+
+<div class="step ${stepActive(order.status,
+[
+"تم الشحن",
+"مكتمل"
+])}">
+
+🚚
+
+<br>
+
+تم الشحن
+
+</div>
+
+
+
+
+
+<div class="step ${stepActive(order.status,
+[
+"مكتمل"
+])}">
+
+🏠
+
+<br>
+
+تم التوصيل
+
+</div>
+
+
+
+</div>
+
+
+
+
+
+<hr>
+
+
+
+
+
+${products}
+
+
+
+
+
+<h3>
+
+💰 الإجمالي:
+
+${order.total || 0} ر.س
+
+</h3>
+
+
+
+
+
+<p>
+
+📍 ${order.city || ""}
+
+</p>
+
+
+
+
+<p>
+
+🏠 ${order.address || ""}
+
+</p>
+
+
+
+
+<h3>
+
+الحالة الحالية:
+
+${order.status || "جديد"}
+
+</h3>
+
+
+
+
+</div>
+
+
+
+`;
+
+
+
+});
+
+
+
+});
+
+
+
+});
+
+
+
+
+
+</script>
+
+
+</body>
+
+</html>

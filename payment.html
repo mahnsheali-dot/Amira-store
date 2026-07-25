@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>إتمام الطلب</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+<header class="header">
+
+<h2>💳 إتمام الطلب</h2>
+
+</header>
+
+
+
+<div class="login-box">
+
+
+<h3>📍 عنوان التوصيل</h3>
+
+
+<input id="name" placeholder="الاسم الكامل">
+
+
+<input id="city" placeholder="المدينة">
+
+
+<input id="address" placeholder="العنوان">
+
+
+
+<h3>💰 طريقة الدفع</h3>
+
+
+<label>
+<input type="radio" name="pay" value="بطاقة بنكية" checked>
+💳 بطاقة بنكية
+</label>
+
+
+<br>
+
+
+<label>
+<input type="radio" name="pay" value="الدفع عند الاستلام">
+🚚 الدفع عند الاستلام
+</label>
+
+
+
+<h3>🛒 ملخص الطلب</h3>
+
+
+<div id="summary"></div>
+
+
+
+<button id="confirmBtn">
+
+تأكيد الطلب ✅
+
+</button>
+
+
+</div>
+
+
+
+
+<script type="module">
+
+
+import { db, auth } from "./firebase.js";
+
+
+import {
+
+collection,
+addDoc,
+doc,
+getDoc
+
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+import {
+
+onAuthStateChanged
+
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+
+
+
+
+let cart =
+JSON.parse(localStorage.getItem("cart")) || [];
+
+
+
+let total = 0;
+
+
+const summary =
+document.getElementById("summary");
+
+
+
+
+cart.forEach(item=>{
+
+
+let quantity = item.quantity || 1;
+
+
+let itemTotal =
+item.price * quantity;
+
+
+total += itemTotal;
+
+
+
+summary.innerHTML += `
+
+<div>
+
+<p>${item.name}</p>
+
+<p>الكمية: ${quantity}</p>
+
+<p>السعر: ${item.price} ر.س</p>
+
+<p>المجموع: ${itemTotal} ر.س</p>
+
+<hr>
+
+</div>
+
+`;
+
+});
+
+
+
+
+summary.innerHTML += `
+
+<h3>
+الإجمالي: ${total} ر.س
+</h3>
+
+`;
+
+
+
+
+
+let currentUser = null;
+
+let userData = {};
+
+
+
+
+// تحميل المستخدم
+
+onAuthStateChanged(auth, async(user)=>{
+
+
+if(user){
+
+
+currentUser = user;
+
+
+
+const userRef =
+doc(db,"users",user.uid);
+
+
+
+const userSnap =
+await getDoc(userRef);
+
+
+
+if(userSnap.exists()){
+
+
+userData = userSnap.data();
+
+
+
+document.getElementById("name").value =
+userData.name || "";
+
+
+}
+
+
+}
+
+
+});
+
+
+
+
+
+
+
+document.getElementById("confirmBtn")
+.addEventListener("click", async()=>{
+
+
+
+if(!currentUser){
+
+
+alert("🔐 لم يتم تحميل الحساب، انتظري ثانية ثم اضغطي مرة أخرى");
+
+
+return;
+
+
+}
+
+
+
+
+let payment =
+document.querySelector(
+'input[name="pay"]:checked'
+).value;
+
+
+
+
+let orderNumber =
+"AM" + Math.floor(
+100000 + Math.random()*900000
+);
+
+
+
+
+try{
+
+
+await addDoc(
+
+collection(db,"orders"),
+
+{
+
+
+orderNumber:orderNumber,
+
+
+userId:currentUser.uid,
+
+
+customerName:
+userData.name || document.getElementById("name").value,
+
+
+phone:
+userData.phone || "",
+
+
+email:
+userData.email || currentUser.email,
+
+
+city:
+document.getElementById("city").value,
+
+
+address:
+document.getElementById("address").value,
+
+
+products:cart,
+
+
+total:total,
+
+
+paymentMethod:payment,
+
+
+status:"جديد",
+
+
+date:new Date()
+
+
+}
+
+);
+
+
+
+
+alert("🎉 تم إنشاء الطلب بنجاح");
+
+
+
+localStorage.removeItem("cart");
+
+
+
+window.location.href="orders.html";
+
+
+
+}catch(error){
+
+
+console.log(error);
+
+
+alert("حدث خطأ أثناء إنشاء الطلب");
+
+
+}
+
+
+
+});
+
+
+
+</script>
+
+
+</body>
+
+</html>
